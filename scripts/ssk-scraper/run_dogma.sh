@@ -3,11 +3,8 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Load local environment for this scripts project
-set -a
-# shellcheck source=/dev/null
-source "$SCRIPT_DIR/.env"
-set +a
+umask 077
+exec >> "$SCRIPT_DIR/run_dogma.log" 2>&1
+printf '[%s] Запуск parse_dogma\n' "$(date -Is)"
 
-cd "${FLAT_PARSER_DIR:-/home/zerocreator/Flat-parser/flat-parser}"
-uv run python manage.py parse_dogma
+"$SCRIPT_DIR/run_remote.sh" '"$HOME/.local/bin/uv" run --no-sync python manage.py parse_dogma'
